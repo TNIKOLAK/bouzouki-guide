@@ -10,7 +10,7 @@ st.set_page_config(page_title="Οδηγός Λαϊκής Μουσικής στο
 col_title, col_credits = st.columns([5, 2], vertical_alignment="center")
 
 with col_title:
-    st.title("🎵 Οδηγός Λαϊκής Μουσικής")
+    st.title("🎵 Οδηγός Λαϊκής Μουσικής στο Μπουζούκι")
     st.write("Επιλέξτε μια ενότητα από τις παρακάτω καρτέλες για να ξεκινήσετε τη μελέτη.")
 
 with col_credits:
