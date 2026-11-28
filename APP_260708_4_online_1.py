@@ -4,7 +4,7 @@ from PIL import Image
 import os
 
 # Ρύθμιση της σελίδας (Τίτλος και Layout)
-st.set_page_config(page_title="Οδηγός Λαϊκής Μουσικής", layout="centered")
+st.set_page_config(page_title="Οδηγός Λαϊκής Μουσικής στο Μπουζούκι", layout="centered")
 
 # --- HEADER: Τίτλος (Αριστερά) και Κάρτα Συντελεστών (Δεξιά) ---
 col_title, col_credits = st.columns([5, 2], vertical_alignment="center")
