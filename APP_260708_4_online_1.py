@@ -291,7 +291,10 @@ for group_members in omades_sximata.values():
 # 3. Ιεραρχική οργάνωση Ρυθμών
 rythmoi_data = {
     "Ζεϊμπέκικο": {
-        "Κλασσικό Ζεϊμπέκικο": "6. Ρυθμός Ζεϊμπέκικο.png",
+        "Κλασσικό Ζεϊμπέκικο": {
+            "image": "6. Ρυθμός Ζεϊμπέκικο.png",
+            "video": "https://youtu.be/VT1bdCuT5R8"
+        },
         "Καμιλιέρικο Ζεϊμπέκικο": None
     },
     "Χασάπικο": None,
@@ -521,14 +524,18 @@ with main_tab_dromoi_sximata:
             # 3. Αναζήτηση σε Ρυθμούς
             for rythm_name, sub_content in rythmoi_data.items():
                 if isinstance(sub_content, dict):
-                    for sub_name, r_img in sub_content.items():
+                    for sub_name, r_data in sub_content.items():
+                        r_img = r_data.get("image") if isinstance(r_data, dict) else r_data
+                        r_vid = r_data.get("video") if isinstance(r_data, dict) else None
                         if matches_keywords(f"ρυθμός {rythm_name} {sub_name}"):
                             matches_found = True
                             with st.expander(f"🥁 Ρυθμός: {sub_name} ({rythm_name})", expanded=True):
                                 img = ληψη_εικόνας(r_img)
                                 if img:
                                     st.image(img, use_container_width=True)
-                                else:
+                                if r_vid:
+                                    st.video(r_vid)
+                                elif not img:
                                     st.info("Δεν υπάρχει ακόμη υλικό για αυτή την υποενότητα.")
                 else:
                     if matches_keywords(f"ρυθμός {rythm_name}"):
@@ -560,12 +567,19 @@ with main_tab_rythmoi:
         ])
 
         with sub_tab_klassiko:
-            klassiko_img_name = rythmoi_data["Ζεϊμπέκικο"]["Κλασσικό Ζεϊμπέκικο"]
+            klassiko_data = rythmoi_data["Ζεϊμπέκικο"]["Κλασσικό Ζεϊμπέκικο"]
+            klassiko_img_name = klassiko_data["image"]
+            klassiko_video_url = klassiko_data["video"]
+
             img = ληψη_εικόνας(klassiko_img_name)
             if img:
                 st.image(img, use_container_width=True)
             else:
                 st.error(f"Δεν βρέθηκε η εικόνα: {klassiko_img_name}")
+
+            if klassiko_video_url:
+                with st.expander("🎬 Δείτε το video για το Κλασσικό Ζεϊμπέκικο"):
+                    st.video(klassiko_video_url)
 
         with sub_tab_kamilieriko:
             pass
@@ -577,4 +591,3 @@ with main_tab_rythmoi:
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΤΣΙΦΤΕΤΕΛΙ ---
     with rythmos_tab_tsifteteli:
         pass
-
