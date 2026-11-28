@@ -4,20 +4,13 @@ from PIL import Image
 import os
 
 # Ρύθμιση της σελίδας (Τίτλος και Layout)
-st.set_page_config(page_title="Οδηγός Μουσικών Δρόμων", layout="centered")
+st.set_page_config(page_title="Οδηγός Λαϊκής Μουσικής", layout="centered")
 
 # --- HEADER: Τίτλος (Αριστερά) και Κάρτα Συντελεστών (Δεξιά) ---
 col_title, col_credits = st.columns([5, 2], vertical_alignment="center")
 
 with col_title:
-    st.title("🎵 Οδηγός Μουσικών Δρόμων & Σχημάτων")
-    
-    # Εισαγωγικό Video για τα Μουσικά Σχήματα (Πριν την προτροπή επιλογής καρτέλας)
-    intro_video_file = "mousika_sximata_eisagogi.mp4"
-    if os.path.exists(intro_video_file):
-        with st.expander("🎬 Εισαγωγικό Video: Μουσικά Σχήματα"):
-            st.video(intro_video_file)
-            
+    st.title("🎵 Οδηγός Λαϊκής Μουσικής")
     st.write("Επιλέξτε μια ενότητα από τις παρακάτω καρτέλες για να ξεκινήσετε τη μελέτη.")
 
 with col_credits:
@@ -35,7 +28,7 @@ with col_credits:
             <div>🎼 <b>Μουσική επιμέλεια:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θοδωρής Τζινέλλης</div>
             <div style="margin-top: 6px;">💻 <b>Ανάπτυξη εφαρμογής:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θανάσης Νικολακόπουλος</div>
             <hr style="margin: 7px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 26/11/2026</i></div>
+            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 28/11/2026</i></div>
         </div>
         """,
         unsafe_allow_html=True
@@ -378,8 +371,13 @@ with main_tab_dromoi_sximata:
         if επιλογή_δρόμου in dromoi_youtube_songs:
             αποδοση_media_λίστας(dromoi_youtube_songs[επιλογή_δρόμου], "🎶 Χαρακτηριστικά τραγούδια στο δρόμο αυτό")
 
-    # --- TAB 2: ΣΧΗΜΑΤΑ (Ιεραρχικά Dropdowns & Video) ---
+    # --- TAB 2: ΣΧΗΜΑΤΑ (Εισαγωγικό Video, Ιεραρχικά Dropdowns & Video) ---
     with tab2:
+        intro_video_file = "mousika_sximata_eisagogi.mp4"
+        if os.path.exists(intro_video_file):
+            with st.expander("🎬 Εισαγωγικό Video: Μουσικά Σχήματα"):
+                st.video(intro_video_file)
+
         επιλογή_ομάδας = st.selectbox(
             "Διαλέξτε Ομάδα Σχημάτων:",
             list(omades_sximata.keys()),
@@ -579,3 +577,4 @@ with main_tab_rythmoi:
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΤΣΙΦΤΕΤΕΛΙ ---
     with rythmos_tab_tsifteteli:
         pass
+```[cite: 12]
