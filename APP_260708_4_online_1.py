@@ -211,7 +211,7 @@ omades_sximata = {
     },
     "Ομάδα Χιτζάζ": {
         "Χιτζάζ (5 Νότες)": "XITZAZ_5_notes.png",
-        "Χιτζάζ (6 Νότες)": "Xitzaz_6Notes.png",
+        "Χιτζάζ (6 Νότες)": "XITZAZ_6_notes.png",
         "Χιτζάζ (7 Νότες)": "XITZAZ_7_notes.png"
     },
     "Ομάδα Χουζάμ": {
