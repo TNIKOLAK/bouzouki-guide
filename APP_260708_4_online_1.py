@@ -233,10 +233,10 @@ sximata_youtube_videos = {
         }
     ],
     "Χιτζάζ (6 Νότες)": [
-        {
-            "title": "Χιτζαζ σχήμα 6 νότες.mp4",
-            "url": "https://youtu.be/yfygSXNWOwg"
-        },
+        # {
+        #     "title": "Χιτζαζ σχήμα 6 νότες.mp4",
+        #     "url": "https://youtu.be/yfygSXNWOwg"
+        # },
         {
             "title": "Κουλουριώτικο μετρονόμος 120 σχήμα Χιτζαζ 6 νότες.mp4",
             "url": "https://youtu.be/4mmLwltMk4M"
