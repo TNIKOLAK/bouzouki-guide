@@ -1,7 +1,9 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import random
 from PIL import Image
 import os
+import base64
 
 # Ρύθμιση της σελίδας (Τίτλος και Layout)
 st.set_page_config(page_title="Οδηγός Λαϊκής Μουσικής στο Μπουζούκι", layout="centered")
@@ -28,7 +30,7 @@ with col_credits:
             <div>🎼 <b>Μουσική επιμέλεια:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θοδωρής Τζινέλλης</div>
             <div style="margin-top: 6px;">💻 <b>Ανάπτυξη εφαρμογής:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θανάσης Νικολακόπουλος</div>
             <hr style="margin: 7px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 30/11/2026</i></div>
+            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 01/12/2026</i></div>
         </div>
         """,
         unsafe_allow_html=True
@@ -211,7 +213,7 @@ omades_sximata = {
     },
     "Ομάδα Χιτζάζ": {
         "Χιτζάζ (5 Νότες)": "XITZAZ_5_notes.png",
-        "Χιτζάζ (6 Νότες)": "XITZAZ_6_notes.png",
+        "Χιτζάζ (6 Νότες)": "XITZAZ_6.png",
         "Χιτζάζ (7 Νότες)": "XITZAZ_7_notes.png"
     },
     "Ομάδα Χουζάμ": {
@@ -293,7 +295,8 @@ rythmoi_data = {
     "Ζεϊμπέκικο": {
         "Κλασσικό Ζεϊμπέκικο": {
             "image": "6. Ρυθμός Ζεϊμπέκικο.png",
-            "video": "https://youtu.be/VT1bdCuT5R8"
+            "video": "https://youtu.be/VT1bdCuT5R8",
+            "drum_beat_video": "Ζεϊμπέκικο Κλασικό (Παλιό) Drum Beat - 60 bpm.mp4"
         },
         "Καμιλιέρικο Ζεϊμπέκικο": None,
         "Απτάλικο Ζεϊμπέκικο": None
@@ -324,6 +327,123 @@ def αποδοση_media_λίστας(items_list, expander_label="🎶 Χαρα�
                 st.markdown(f"**🎵 {item['title']}**")
                 st.video(item["url"])
                 st.markdown("---")
+
+
+def αποδοση_interactive_drum_player(video_path):
+    """Εμφανίζει HTML5 video player με διακόπτη Loop, κουμπιά ταχύτητας και slider"""
+    if not os.path.exists(video_path):
+        st.warning(f"Το video '{video_path}' δεν βρέθηκε στον φάκελο.")
+        return
+
+    with open(video_path, "rb") as f:
+        video_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+    html_code = f"""
+    <div style="
+        font-family: sans-serif;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(150, 150, 150, 0.25);
+        border-radius: 12px;
+        padding: 14px;
+    ">
+        <video id="drumVideo" controls loop style="width: 100%; border-radius: 8px; max-height: 360px; background: #000;">
+            <source src="data:video/mp4;base64,{video_b64}" type="video/mp4">
+            Ο browser σας δεν υποστηρίζει αναπαραγωγή video HTML5.
+        </video>
+
+        <div style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        ">
+            <button id="loopBtn" onclick="toggleLoop()" style="
+                background-color: #2e7d32;
+                color: #fff;
+                border: none;
+                border-radius: 8px;
+                padding: 7px 14px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                cursor: pointer;
+            ">🔁 Loop: ΕΝΕΡΓΟ</button>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                <span style="font-size: 0.85rem; font-weight: 600;">Ταχύτητα:</span>
+                <button class="spd-btn" onclick="setSpeed(0.5)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.5x</button>
+                <button class="spd-btn" onclick="setSpeed(0.75)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.75x</button>
+                <button class="spd-btn" onclick="setSpeed(1.0)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.0x</button>
+                <button class="spd-btn" onclick="setSpeed(1.25)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.25x</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
+            <label for="speedSlider" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">
+                Ρυθμιστικό: <span id="speedLabel">1.00x</span>
+            </label>
+            <input
+                id="speedSlider"
+                type="range"
+                min="0.25"
+                max="2.0"
+                step="0.05"
+                value="1.0"
+                oninput="setSpeed(parseFloat(this.value))"
+                style="width: 100%; cursor: pointer;"
+            >
+        </div>
+    </div>
+
+    <script>
+        const vid = document.getElementById("drumVideo");
+        const loopBtn = document.getElementById("loopBtn");
+        const speedSlider = document.getElementById("speedSlider");
+        const speedLabel = document.getElementById("speedLabel");
+        const spdBtns = document.querySelectorAll(".spd-btn");
+
+        vid.loop = true;
+        vid.playbackRate = 1.0;
+
+        function updateActiveButton(rate) {{
+            spdBtns.forEach(btn => {{
+                const val = parseFloat(btn.textContent);
+                if (Math.abs(val - rate) < 0.01) {{
+                    btn.style.backgroundColor = "#1f77b4";
+                    btn.style.color = "#fff";
+                    btn.style.borderColor = "#1f77b4";
+                }} else {{
+                    btn.style.backgroundColor = "transparent";
+                    btn.style.color = "inherit";
+                    btn.style.borderColor = "#888";
+                }}
+            }});
+        }}
+
+        function setSpeed(rate) {{
+            const clamped = Math.min(2.0, Math.max(0.25, rate));
+            vid.playbackRate = clamped;
+            speedSlider.value = clamped;
+            speedLabel.textContent = clamped.toFixed(2) + "x";
+            updateActiveButton(clamped);
+        }}
+
+        function toggleLoop() {{
+            vid.loop = !vid.loop;
+            if (vid.loop) {{
+                loopBtn.textContent = "🔁 Loop: ΕΝΕΡΓΟ";
+                loopBtn.style.backgroundColor = "#2e7d32";
+            }} else {{
+                loopBtn.textContent = "➡️ Loop: ΑΝΕΝΕΡΓΟ";
+                loopBtn.style.backgroundColor = "#6c757d";
+            }}
+        }}
+
+        updateActiveButton(1.0);
+    </script>
+    """
+    components.html(html_code, height=495)
 
 
 # --- ΔΥΟ ΜΕΓΑΛΕΣ ΕΝΟΤΗΤΕΣ ΕΦΑΡΜΟΓΗΣ ---
@@ -528,7 +648,8 @@ with main_tab_dromoi_sximata:
                     for sub_name, r_data in sub_content.items():
                         r_img = r_data.get("image") if isinstance(r_data, dict) else r_data
                         r_vid = r_data.get("video") if isinstance(r_data, dict) else None
-                        if matches_keywords(f"ρυθμός {rythm_name} {sub_name}"):
+                        r_drum = r_data.get("drum_beat_video") if isinstance(r_data, dict) else None
+                        if matches_keywords(f"ρυθμός {rythm_name} {sub_name} {r_drum or ''}"):
                             matches_found = True
                             with st.expander(f"🥁 Ρυθμός: {sub_name} ({rythm_name})", expanded=True):
                                 img = ληψη_εικόνας(r_img)
@@ -536,7 +657,9 @@ with main_tab_dromoi_sximata:
                                     st.image(img, use_container_width=True)
                                 if r_vid:
                                     st.video(r_vid)
-                                elif not img:
+                                if r_drum and os.path.exists(r_drum):
+                                    st.video(r_drum)
+                                elif not img and not r_vid:
                                     st.info("Δεν υπάρχει ακόμη υλικό για αυτή την υποενότητα.")
                 else:
                     if matches_keywords(f"ρυθμός {rythm_name}"):
@@ -572,6 +695,7 @@ with main_tab_rythmoi:
             klassiko_data = rythmoi_data["Ζεϊμπέκικο"]["Κλασσικό Ζεϊμπέκικο"]
             klassiko_img_name = klassiko_data["image"]
             klassiko_video_url = klassiko_data["video"]
+            drum_beat_video_name = klassiko_data["drum_beat_video"]
 
             img = ληψη_εικόνας(klassiko_img_name)
             if img:
@@ -582,6 +706,9 @@ with main_tab_rythmoi:
             if klassiko_video_url:
                 with st.expander("🎬 Δείτε το video για το Κλασσικό Ζεϊμπέκικο"):
                     st.video(klassiko_video_url)
+
+            with st.expander("🥁 Ζεϊμπέκικο Κλασικό (Παλιό) Drum Beat - 60 bpm (Loop & Ταχύτητα)"):
+                αποδοση_interactive_drum_player(drum_beat_video_name)
 
         with sub_tab_kamilieriko:
             pass
