@@ -562,9 +562,10 @@ with main_tab_rythmoi:
 
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΖΕΪΜΠΕΚΙΚΟ ---
     with rythmos_tab_zeimpekiko:
-        sub_tab_klassiko, sub_tab_kamilieriko = st.tabs([
+        sub_tab_klassiko, sub_tab_kamilieriko, sub_tab_aptaliko = st.tabs([
             "Κλασσικό Ζεϊμπέκικο",
-            "Καμιλιέρικο Ζεϊμπέκικο"
+            "Καμιλιέρικο Ζεϊμπέκικο",
+            "Απτάλικο Ζεϊμπέκικο"
         ])
 
         with sub_tab_klassiko:
@@ -583,6 +584,8 @@ with main_tab_rythmoi:
                     st.video(klassiko_video_url)
 
         with sub_tab_kamilieriko:
+            pass
+        with sub_tab_aptaliko
             pass
 
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΧΑΣΑΠΙΚΟ ---
