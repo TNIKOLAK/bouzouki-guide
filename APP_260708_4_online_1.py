@@ -585,7 +585,7 @@ with main_tab_rythmoi:
 
         with sub_tab_kamilieriko:
             pass
-        with sub_tab_aptaliko
+        with sub_tab_aptaliko:
             pass
 
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΧΑΣΑΠΙΚΟ ---
