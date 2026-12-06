@@ -30,7 +30,7 @@ with col_credits:
             <div>🎼 <b>Μουσική επιμέλεια:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θοδωρής Τζινέλλης</div>
             <div style="margin-top: 6px;">💻 <b>Ανάπτυξη εφαρμογής:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θανάσης Νικολακόπουλος</div>
             <hr style="margin: 7px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 01/12/2026</i></div>
+            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 06/12/2026</i></div>
         </div>
         """,
         unsafe_allow_html=True
@@ -134,6 +134,21 @@ dromoi_youtube_songs = {
                     "url": "https://youtu.be/U5f9941wPIA"
                 }
             ]
+        },
+        {
+            "section_title": "Κουλουριώτικο",
+            "videos": [
+                {
+                    "title": "Κουλουριώτικο - Μάθημα",
+                    "local_video": "Κουλουριώτικο - Μάθημα_HandBreak1.mp4",
+                    "interactive_speed": False
+                },
+                {
+                    "title": "Κουλουριώτικο - Μετρονόμος",
+                    "local_video": "Κουλουριώτικο - Μετρονόμος Handbreak8.mp4",
+                    "interactive_speed": True
+                }
+            ]
         }
     ],
     "Χιτζασκιάρ": [
@@ -233,7 +248,7 @@ omades_sximata = {
     },
     "Ομάδα Χιτζάζ": {
         "Χιτζάζ (5 Νότες)": "XITZAZ_5_notes.png",
-        "Χιτζάζ (6 Νότες)": "XITZAZ_6_notes.png",
+        "Χιτζάζ (6 Νότες)": "XITZAZ_6.png",
         "Χιτζάζ (7 Νότες)": "XITZAZ_7_notes.png"
     },
     "Ομάδα Χουζάμ": {
@@ -339,9 +354,21 @@ def αποδοση_media_λίστας(items_list, expander_label="🎶 Χαρα�
         for item in items_list:
             if "videos" in item:
                 with st.expander(f"🎵 {item['section_title']}"):
-                    for vid in item["videos"]:
+                    for idx, vid in enumerate(item["videos"]):
                         st.markdown(f"**{vid['title']}**")
-                        st.video(vid["url"])
+                        if vid.get("local_video"):
+                            if os.path.exists(vid["local_video"]):
+                                if vid.get("interactive_speed"):
+                                    αποδοση_interactive_drum_player(
+                                        vid["local_video"],
+                                        player_id=f"speed_player_{item['section_title']}_{idx}"
+                                    )
+                                else:
+                                    st.video(vid["local_video"])
+                            else:
+                                st.warning(f"Το video '{vid['local_video']}' δεν βρέθηκε στον φάκελο.")
+                        else:
+                            st.video(vid["url"])
                         st.markdown("---")
             else:
                 st.markdown(f"**🎵 {item['title']}**")
@@ -349,7 +376,7 @@ def αποδοση_media_λίστας(items_list, expander_label="🎶 Χαρα�
                 st.markdown("---")
 
 
-def αποδοση_interactive_drum_player(video_path):
+def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
     """Εμφανίζει HTML5 video player με διακόπτη Loop, κουμπιά ταχύτητας και slider"""
     if not os.path.exists(video_path):
         st.warning(f"Το video '{video_path}' δεν βρέθηκε στον φάκελο.")
@@ -357,6 +384,8 @@ def αποδοση_interactive_drum_player(video_path):
 
     with open(video_path, "rb") as f:
         video_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+    safe_id = "".join(c if c.isalnum() else "_" for c in player_id)
 
     html_code = f"""
     <div style="
@@ -366,7 +395,7 @@ def αποδοση_interactive_drum_player(video_path):
         border-radius: 12px;
         padding: 14px;
     ">
-        <video id="drumVideo" controls loop style="width: 100%; border-radius: 8px; max-height: 360px; background: #000;">
+        <video id="{safe_id}_vid" controls loop style="width: 100%; border-radius: 8px; max-height: 360px; background: #000;">
             <source src="data:video/mp4;base64,{video_b64}" type="video/mp4">
             Ο browser σας δεν υποστηρίζει αναπαραγωγή video HTML5.
         </video>
@@ -379,7 +408,7 @@ def αποδοση_interactive_drum_player(video_path):
             gap: 10px;
             margin-top: 12px;
         ">
-            <button id="loopBtn" onclick="toggleLoop()" style="
+            <button id="{safe_id}_loopBtn" onclick="toggleLoop_{safe_id}()" style="
                 background-color: #2e7d32;
                 color: #fff;
                 border: none;
@@ -392,75 +421,77 @@ def αποδοση_interactive_drum_player(video_path):
 
             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
                 <span style="font-size: 0.85rem; font-weight: 600;">Ταχύτητα:</span>
-                <button class="spd-btn" onclick="setSpeed(0.5)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.5x</button>
-                <button class="spd-btn" onclick="setSpeed(0.75)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.75x</button>
-                <button class="spd-btn" onclick="setSpeed(1.0)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.0x</button>
-                <button class="spd-btn" onclick="setSpeed(1.25)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.25x</button>
+                <button class="{safe_id}_spd" onclick="setSpeed_{safe_id}(0.5)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.5x</button>
+                <button class="{safe_id}_spd" onclick="setSpeed_{safe_id}(0.75)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">0.75x</button>
+                <button class="{safe_id}_spd" onclick="setSpeed_{safe_id}(1.0)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.0x</button>
+                <button class="{safe_id}_spd" onclick="setSpeed_{safe_id}(1.25)" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #888; cursor: pointer;">1.25x</button>
             </div>
         </div>
 
         <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
-            <label for="speedSlider" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">
-                Ρυθμιστικό: <span id="speedLabel">1.00x</span>
+            <label for="{safe_id}_slider" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">
+                Ρυθμιστικό: <span id="{safe_id}_label">1.00x</span>
             </label>
             <input
-                id="speedSlider"
+                id="{safe_id}_slider"
                 type="range"
                 min="0.25"
                 max="2.0"
                 step="0.05"
                 value="1.0"
-                oninput="setSpeed(parseFloat(this.value))"
+                oninput="setSpeed_{safe_id}(parseFloat(this.value))"
                 style="width: 100%; cursor: pointer;"
             >
         </div>
     </div>
 
     <script>
-        const vid = document.getElementById("drumVideo");
-        const loopBtn = document.getElementById("loopBtn");
-        const speedSlider = document.getElementById("speedSlider");
-        const speedLabel = document.getElementById("speedLabel");
-        const spdBtns = document.querySelectorAll(".spd-btn");
+        (function() {{
+            const vid = document.getElementById("{safe_id}_vid");
+            const loopBtn = document.getElementById("{safe_id}_loopBtn");
+            const speedSlider = document.getElementById("{safe_id}_slider");
+            const speedLabel = document.getElementById("{safe_id}_label");
+            const spdBtns = document.querySelectorAll(".{safe_id}_spd");
 
-        vid.loop = true;
-        vid.playbackRate = 1.0;
+            vid.loop = true;
+            vid.playbackRate = 1.0;
 
-        function updateActiveButton(rate) {{
-            spdBtns.forEach(btn => {{
-                const val = parseFloat(btn.textContent);
-                if (Math.abs(val - rate) < 0.01) {{
-                    btn.style.backgroundColor = "#1f77b4";
-                    btn.style.color = "#fff";
-                    btn.style.borderColor = "#1f77b4";
-                }} else {{
-                    btn.style.backgroundColor = "transparent";
-                    btn.style.color = "inherit";
-                    btn.style.borderColor = "#888";
-                }}
-            }});
-        }}
-
-        function setSpeed(rate) {{
-            const clamped = Math.min(2.0, Math.max(0.25, rate));
-            vid.playbackRate = clamped;
-            speedSlider.value = clamped;
-            speedLabel.textContent = clamped.toFixed(2) + "x";
-            updateActiveButton(clamped);
-        }}
-
-        function toggleLoop() {{
-            vid.loop = !vid.loop;
-            if (vid.loop) {{
-                loopBtn.textContent = "🔁 Loop: ΕΝΕΡΓΟ";
-                loopBtn.style.backgroundColor = "#2e7d32";
-            }} else {{
-                loopBtn.textContent = "➡️ Loop: ΑΝΕΝΕΡΓΟ";
-                loopBtn.style.backgroundColor = "#6c757d";
+            function updateActiveButton(rate) {{
+                spdBtns.forEach(btn => {{
+                    const val = parseFloat(btn.textContent);
+                    if (Math.abs(val - rate) < 0.01) {{
+                        btn.style.backgroundColor = "#1f77b4";
+                        btn.style.color = "#fff";
+                        btn.style.borderColor = "#1f77b4";
+                    }} else {{
+                        btn.style.backgroundColor = "transparent";
+                        btn.style.color = "inherit";
+                        btn.style.borderColor = "#888";
+                    }}
+                }});
             }}
-        }}
 
-        updateActiveButton(1.0);
+            window.setSpeed_{safe_id} = function(rate) {{
+                const clamped = Math.min(2.0, Math.max(0.25, rate));
+                vid.playbackRate = clamped;
+                speedSlider.value = clamped;
+                speedLabel.textContent = clamped.toFixed(2) + "x";
+                updateActiveButton(clamped);
+            }};
+
+            window.toggleLoop_{safe_id} = function() {{
+                vid.loop = !vid.loop;
+                if (vid.loop) {{
+                    loopBtn.textContent = "🔁 Loop: ΕΝΕΡΓΟ";
+                    loopBtn.style.backgroundColor = "#2e7d32";
+                }} else {{
+                    loopBtn.textContent = "➡️ Loop: ΑΝΕΝΕΡΓΟ";
+                    loopBtn.style.backgroundColor = "#6c757d";
+                }}
+            }};
+
+            updateActiveButton(1.0);
+        }})();
     </script>
     """
     components.html(html_code, height=495)
@@ -628,7 +659,11 @@ with main_tab_dromoi_sximata:
                                         st.markdown(f"**🎵 {item['section_title']}**")
                                         for vid in item["videos"]:
                                             st.markdown(f"- {vid['title']}")
-                                            st.video(vid["url"])
+                                            if vid.get("local_video"):
+                                                if os.path.exists(vid["local_video"]):
+                                                    st.video(vid["local_video"])
+                                            elif vid.get("url"):
+                                                st.video(vid["url"])
                                     else:
                                         st.markdown(f"**🎵 {item['title']}**")
                                         st.video(item["url"])
