@@ -30,7 +30,7 @@ with col_credits:
             <div>🎼 <b>Μουσική επιμέλεια:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θοδωρής Τζινέλλης</div>
             <div style="margin-top: 6px;">💻 <b>Ανάπτυξη εφαρμογής:</b><br>&nbsp;&nbsp;&nbsp;&nbsp;Θανάσης Νικολακόπουλος</div>
             <hr style="margin: 7px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 06/12/2026</i></div>
+            <div style="font-size: 0.73rem; opacity: 0.75;">🕒 <i>Τελ. τροποποίηση: 10/12/2026</i></div>
         </div>
         """,
         unsafe_allow_html=True
@@ -331,13 +331,23 @@ rythmoi_data = {
         "Κλασσικό Ζεϊμπέκικο": {
             "image": "6. Ρυθμός Ζεϊμπέκικο.png",
             "video": "https://youtu.be/VT1bdCuT5R8",
-            "drum_beat_video": "Ζεϊμπέκικο Κλασικό (Παλιό) Drum Beat - 60 bpm.mp4"
+            "drum_beat_audio": "Κλασικο ζεϊμπέκικο.m4a"
         },
-        "Καμιλιέρικο Ζεϊμπέκικο": None,
+        "Παλιό Ζεϊμπέκικο": {
+            "audio": "Παλιό ζεϊμπέκικο.m4a"
+        },
+        "Καμιλιέρικο Ζεϊμπέκικο": {
+            "audio": "Καμηλιερικο.m4a"
+        },
         "Απτάλικο Ζεϊμπέκικο": None
     },
     "Χασάπικο": None,
-    "Τσιφτετέλι": None
+    "Συρτό": {
+        "audio": "Συρτό.m4a"
+    },
+    "Τσιφτετέλι": {
+        "audio": "Τσιφτετέλι.m4a"
+    }
 }
 
 
@@ -376,16 +386,45 @@ def αποδοση_media_λίστας(items_list, expander_label="🎶 Χαρα�
                 st.markdown("---")
 
 
-def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
-    """Εμφανίζει HTML5 video player με διακόπτη Loop, κουμπιά ταχύτητας και slider"""
-    if not os.path.exists(video_path):
-        st.warning(f"Το video '{video_path}' δεν βρέθηκε στον φάκελο.")
+def αποδοση_interactive_drum_player(media_path, player_id="drumMedia"):
+    """Εμφανίζει HTML5 media player (video ή audio) με διακόπτη Loop, κουμπιά ταχύτητας και slider"""
+    if not media_path or not os.path.exists(media_path):
+        st.warning(f"Το αρχείο '{media_path}' δεν βρέθηκε στον φάκελο.")
         return
 
-    with open(video_path, "rb") as f:
-        video_b64 = base64.b64encode(f.read()).decode("utf-8")
+    ext = os.path.splitext(media_path)[1].lower()
+    mime_map = {
+        ".mp4": ("video", "video/mp4"),
+        ".webm": ("video", "video/webm"),
+        ".m4a": ("audio", "audio/mp4"),
+        ".mp3": ("audio", "audio/mpeg"),
+        ".wav": ("audio", "audio/wav"),
+        ".ogg": ("audio", "audio/ogg")
+    }
+    media_tag, mime_type = mime_map.get(ext, ("audio", "audio/mp4"))
+
+    with open(media_path, "rb") as f:
+        media_b64 = base64.b64encode(f.read()).decode("utf-8")
 
     safe_id = "".join(c if c.isalnum() else "_" for c in player_id)
+
+    if media_tag == "video":
+        media_element_html = (
+            f'<video id="{safe_id}_media" controls loop '
+            f'style="width: 100%; border-radius: 8px; max-height: 360px; background: #000;">'
+            f'<source src="data:{mime_type};base64,{media_b64}" type="{mime_type}">'
+            f'Ο browser σας δεν υποστηρίζει αναπαραγωγή video HTML5.'
+            f'</video>'
+        )
+        container_height = 495
+    else:
+        media_element_html = (
+            f'<audio id="{safe_id}_media" controls loop style="width: 100%;">'
+            f'<source src="data:{mime_type};base64,{media_b64}" type="{mime_type}">'
+            f'Ο browser σας δεν υποστηρίζει αναπαραγωγή ήχου HTML5.'
+            f'</audio>'
+        )
+        container_height = 195
 
     html_code = f"""
     <div style="
@@ -395,10 +434,7 @@ def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
         border-radius: 12px;
         padding: 14px;
     ">
-        <video id="{safe_id}_vid" controls loop style="width: 100%; border-radius: 8px; max-height: 360px; background: #000;">
-            <source src="data:video/mp4;base64,{video_b64}" type="video/mp4">
-            Ο browser σας δεν υποστηρίζει αναπαραγωγή video HTML5.
-        </video>
+        {media_element_html}
 
         <div style="
             display: flex;
@@ -447,14 +483,14 @@ def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
 
     <script>
         (function() {{
-            const vid = document.getElementById("{safe_id}_vid");
+            const media = document.getElementById("{safe_id}_media");
             const loopBtn = document.getElementById("{safe_id}_loopBtn");
             const speedSlider = document.getElementById("{safe_id}_slider");
             const speedLabel = document.getElementById("{safe_id}_label");
             const spdBtns = document.querySelectorAll(".{safe_id}_spd");
 
-            vid.loop = true;
-            vid.playbackRate = 1.0;
+            media.loop = true;
+            media.playbackRate = 1.0;
 
             function updateActiveButton(rate) {{
                 spdBtns.forEach(btn => {{
@@ -473,15 +509,15 @@ def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
 
             window.setSpeed_{safe_id} = function(rate) {{
                 const clamped = Math.min(2.0, Math.max(0.25, rate));
-                vid.playbackRate = clamped;
+                media.playbackRate = clamped;
                 speedSlider.value = clamped;
                 speedLabel.textContent = clamped.toFixed(2) + "x";
                 updateActiveButton(clamped);
             }};
 
             window.toggleLoop_{safe_id} = function() {{
-                vid.loop = !vid.loop;
-                if (vid.loop) {{
+                media.loop = !media.loop;
+                if (media.loop) {{
                     loopBtn.textContent = "🔁 Loop: ΕΝΕΡΓΟ";
                     loopBtn.style.backgroundColor = "#2e7d32";
                 }} else {{
@@ -494,7 +530,7 @@ def αποδοση_interactive_drum_player(video_path, player_id="drumVideo"):
         }})();
     </script>
     """
-    components.html(html_code, height=495)
+    components.html(html_code, height=container_height)
 
 
 # --- ΔΥΟ ΜΕΓΑΛΕΣ ΕΝΟΤΗΤΕΣ ΕΦΑΡΜΟΓΗΣ ---
@@ -623,7 +659,7 @@ with main_tab_dromoi_sximata:
     with tab5:
         st.subheader("🔍 Αναζήτηση με Λέξεις-Κλειδιά")
         query = st.text_input(
-            "Πληκτρολογήστε λέξεις-κλειδιά (π.χ. χιτζάζ, ουσακ, μάρκος, συνεφιασμένη, 6 νότες, ζεϊμπέκικο):",
+            "Πληκτρολογήστε λέξεις-κλειδιά (π.χ. χιτζάζ, ουσακ, μάρκος, συνεφιασμένη, 6 νότες, ζεϊμπέκικο, συρτό, τσιφτετέλι):",
             key="search_query"
         ).strip().lower()
 
@@ -701,10 +737,10 @@ with main_tab_dromoi_sximata:
             for rythm_name, sub_content in rythmoi_data.items():
                 if isinstance(sub_content, dict):
                     for sub_name, r_data in sub_content.items():
-                        r_img = r_data.get("image") if isinstance(r_data, dict) else r_data
+                        r_img = r_data.get("image") if isinstance(r_data, dict) else None
                         r_vid = r_data.get("video") if isinstance(r_data, dict) else None
-                        r_drum = r_data.get("drum_beat_video") if isinstance(r_data, dict) else None
-                        if matches_keywords(f"ρυθμός {rythm_name} {sub_name} {r_drum or ''}"):
+                        r_audio = (r_data.get("drum_beat_audio") or r_data.get("audio")) if isinstance(r_data, dict) else None
+                        if matches_keywords(f"ρυθμός {rythm_name} {sub_name} {r_audio or ''}"):
                             matches_found = True
                             with st.expander(f"🥁 Ρυθμός: {sub_name} ({rythm_name})", expanded=True):
                                 img = ληψη_εικόνας(r_img)
@@ -712,15 +748,21 @@ with main_tab_dromoi_sximata:
                                     st.image(img, use_container_width=True)
                                 if r_vid:
                                     st.video(r_vid)
-                                if r_drum and os.path.exists(r_drum):
-                                    st.video(r_drum)
-                                elif not img and not r_vid:
+                                if r_audio and os.path.exists(r_audio):
+                                    st.audio(r_audio)
+                                elif not img and not r_vid and not r_audio:
                                     st.info("Δεν υπάρχει ακόμη υλικό για αυτή την υποενότητα.")
+                elif isinstance(sub_content, dict):
+                    pass
                 else:
-                    if matches_keywords(f"ρυθμός {rythm_name}"):
+                    r_audio = sub_content.get("audio") if isinstance(sub_content, dict) else None
+                    if matches_keywords(f"ρυθμός {rythm_name} {r_audio or ''}"):
                         matches_found = True
                         with st.expander(f"🥁 Ρυθμός: {rythm_name}", expanded=True):
-                            st.info("Δεν υπάρχει ακόμη υλικό για αυτή την ενότητα.")
+                            if r_audio and os.path.exists(r_audio):
+                                st.audio(r_audio)
+                            else:
+                                st.info("Δεν υπάρχει ακόμη υλικό για αυτή την ενότητα.")
 
             if not matches_found:
                 st.warning("Δεν βρέθηκαν αποτελέσματα για τις λέξεις-κλειδιά που εισαγάγατε.")
@@ -732,16 +774,18 @@ with main_tab_dromoi_sximata:
 with main_tab_rythmoi:
     st.subheader("🥁 Ρυθμοί")
 
-    rythmos_tab_zeimpekiko, rythmos_tab_xasapiko, rythmos_tab_tsifteteli = st.tabs([
+    rythmos_tab_zeimpekiko, rythmos_tab_xasapiko, rythmos_tab_syrto, rythmos_tab_tsifteteli = st.tabs([
         "Ζεϊμπέκικο",
         "Χασάπικο",
+        "Συρτό",
         "Τσιφτετέλι"
     ])
 
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΖΕΪΜΠΕΚΙΚΟ ---
     with rythmos_tab_zeimpekiko:
-        sub_tab_klassiko, sub_tab_kamilieriko, sub_tab_aptaliko = st.tabs([
+        sub_tab_klassiko, sub_tab_palio, sub_tab_kamilieriko, sub_tab_aptaliko = st.tabs([
             "Κλασσικό Ζεϊμπέκικο",
+            "Παλιό Ζεϊμπέκικο",
             "Καμιλιέρικο Ζεϊμπέκικο",
             "Απτάλικο Ζεϊμπέκικο"
         ])
@@ -750,7 +794,7 @@ with main_tab_rythmoi:
             klassiko_data = rythmoi_data["Ζεϊμπέκικο"]["Κλασσικό Ζεϊμπέκικο"]
             klassiko_img_name = klassiko_data["image"]
             klassiko_video_url = klassiko_data["video"]
-            drum_beat_video_name = klassiko_data["drum_beat_video"]
+            drum_beat_audio_name = klassiko_data["drum_beat_audio"]
 
             img = ληψη_εικόνας(klassiko_img_name)
             if img:
@@ -763,10 +807,18 @@ with main_tab_rythmoi:
                     st.video(klassiko_video_url)
 
             with st.expander("🥁 Ζεϊμπέκικο Κλασικό (Παλιό) Drum Beat - 60 bpm (Loop & Ταχύτητα)"):
-                αποδοση_interactive_drum_player(drum_beat_video_name)
+                αποδοση_interactive_drum_player(drum_beat_audio_name, player_id="klassiko_zeimpekiko_audio")
+
+        with sub_tab_palio:
+            palio_data = rythmoi_data["Ζεϊμπέκικο"]["Παλιό Ζεϊμπέκικο"]
+            with st.expander("🎵 Παλιό Ζεϊμπέκικο (Loop & Ταχύτητα)", expanded=True):
+                αποδοση_interactive_drum_player(palio_data["audio"], player_id="palio_zeimpekiko_audio")
 
         with sub_tab_kamilieriko:
-            pass
+            kamilieriko_data = rythmoi_data["Ζεϊμπέκικο"]["Καμιλιέρικο Ζεϊμπέκικο"]
+            with st.expander("🎵 Καμιλιέρικο Ζεϊμπέκικο (Loop & Ταχύτητα)", expanded=True):
+                αποδοση_interactive_drum_player(kamilieriko_data["audio"], player_id="kamilieriko_zeimpekiko_audio")
+
         with sub_tab_aptaliko:
             pass
 
@@ -774,6 +826,14 @@ with main_tab_rythmoi:
     with rythmos_tab_xasapiko:
         pass
 
+    # --- ΥΠΟΕΝΟΤΗΤΑ: ΣΥΡΤΟ ---
+    with rythmos_tab_syrto:
+        syrto_data = rythmoi_data["Συρτό"]
+        with st.expander("🎵 Συρτό (Loop & Ταχύτητα)", expanded=True):
+            αποδοση_interactive_drum_player(syrto_data["audio"], player_id="syrto_audio")
+
     # --- ΥΠΟΕΝΟΤΗΤΑ: ΤΣΙΦΤΕΤΕΛΙ ---
     with rythmos_tab_tsifteteli:
-        pass
+        tsifteteli_data = rythmoi_data["Τσιφτετέλι"]
+        with st.expander("🎵 Τσιφτετέλι (Loop & Ταχύτητα)", expanded=True):
+            αποδοση_interactive_drum_player(tsifteteli_data["audio"], player_id="tsifteteli_audio")
