@@ -174,8 +174,20 @@ dromoi_youtube_songs = {
                     "url": "https://youtu.be/dr_dE5z_FIs"
                 }
             ]
-        }        
-
+        },        
+        {
+            "section_title": "Θέλω να γίνω μπουφετζής",
+            "videos": [
+                {
+                    "title": "Μπουφετζής - μάθημα.mp4",
+                    "url": "https://youtu.be/qFJK4z2HHwA"
+                },
+                {
+                    "title": "Μπουφετζής - ολόκληρο.mp4",
+                    "url": "https://youtu.be/4ANfeXDDYFo"
+                }
+            ]
+        }
     ],    
     "Σαμπάχ": [
         {
